@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>God is the way</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Georgia', serif;
+  background: url('https://images.unsplash.com/photo-1499346030926-9a72daac6c63') no-repeat center center/cover;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Caja principal */
+.overlay {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  padding: 30px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 500px;
+  text-align: center;
+}
+
+/* Cruz */
+.cruz {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+/* Botones */
+button {
+  margin: 6px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: #6B4F3A;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+/* Pantalla resultado */
+.resultado-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0,0,0,0.5);
+}
+
+/* Tarjeta */
+.card {
+  background: rgba(245,235,221,0.95);
+  padding: 25px;
+  border-radius: 20px;
+  max-width: 90%;
+  text-align: center;
+  animation: fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.texto {
+  font-size: 18px;
+  color: #3E2C23;
+  line-height: 1.6;
+}
+
+/* Botones inferiores */
+.botones {
+  margin-top: 15px;
+}
+
+.boton-sec {
+  background: #3E2C23;
+}
+
+/* Volver */
+.volver {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: #6B4F3A;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="cruz">✝️</div>
+<h3>¿Cómo te sientes hoy?</h3>
+
+<button onclick="mostrar('triste')">😔 Triste</button>
+<button onclick="mostrar('ansioso')">😰 Ansioso</button>
+<button onclick="mostrar('agradecido')">🙏 Agradecido</button>
+<button onclick="mostrar('confundido')">😕 Confundido</button>
+
+</div>
+
+<div id="pantalla" class="resultado-box">
+
+<button class="volver" onclick="cerrar()">⬅</button>
+
+<div class="card">
+
+<div id="texto" class="texto"></div>
+
+<!-- ORACIÓN AGREGADA -->
+<div id="oracion" class="texto" style="margin-top:15px; font-size:16px;"></div>
+
+<div class="botones">
+<button onclick="copiar()" class="boton-sec">📋 Copiar</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const datos = {
+
+triste: [
+"Salmo 34:18 — El Señor está cerca de los quebrantados de corazón; y salva a los contritos de espíritu.",
+"Salmo 147:3 — Él sana a los quebrantados de corazón, y venda sus heridas.",
+"Mateo 5:4 — Bienaventurados los que lloran, porque ellos recibirán consolación.",
+"Isaías 41:10 — No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo.",
+"Salmo 30:5 — El llanto puede durar toda la noche, pero a la mañana vendrá la alegría.",
+"Juan 16:33 — En el mundo tendrán aflicción; pero confíen, yo he vencido al mundo.",
+"Salmo 9:9 — Jehová será refugio del pobre, refugio para el tiempo de angustia.",
+"Romanos 8:18 — Pues tengo por cierto que las aflicciones del tiempo presente no son comparables con la gloria venidera.",
+"Salmo 42:11 — ¿Por qué te abates, oh alma mía? Espera en Dios; porque aún he de alabarle.",
+"2 Corintios 1:3 — Bendito sea el Dios y Padre, Padre de misericordias y Dios de toda consolación."
+],
+
+ansioso: [
+"Filipenses 4:6 — Por nada estén afanosos, sino sean conocidas sus peticiones delante de Dios en toda oración y ruego.",
+"Mateo 6:34 — Así que no se preocupen por el mañana, porque el mañana traerá su propio afán.",
+"1 Pedro 5:7 — Echando toda su ansiedad sobre Él, porque Él tiene cuidado de ustedes.",
+"Isaías 26:3 — Tú guardarás en completa paz a aquel cuyo pensamiento en ti persevera.",
+"Salmo 55:22 — Echa sobre Jehová tu carga, y Él te sustentará.",
+"Juan 14:27 — La paz les dejo, mi paz les doy; no se turbe su corazón ni tenga miedo.",
+"Proverbios 12:25 — La ansiedad en el corazón del hombre lo deprime, pero una buena palabra lo alegra.",
+"Salmo 94:19 — En la multitud de mis pensamientos dentro de mí, tus consuelos alegraban mi alma.",
+"Romanos 15:13 — Y el Dios de esperanza los llene de todo gozo y paz en el creer.",
+"Salmo 23:1 — Jehová es mi pastor; nada me faltará."
+],
+
+agradecido: [
+"1 Tesalonicenses 5:18 — Den gracias en todo, porque esta es la voluntad de Dios.",
+"Salmo 107:1 — Den gracias al Señor, porque Él es bueno; porque para siempre es su misericordia.",
+"Colosenses 3:17 — Todo lo que hagan, háganlo en el nombre del Señor Jesús, dando gracias.",
+"Salmo 136:1 — Alabad al Señor, porque Él es bueno, porque para siempre es su misericordia.",
+"Efesios 5:20 — Dando siempre gracias por todo al Dios y Padre.",
+"Salmo 118:24 — Este es el día que hizo el Señor; nos gozaremos en él.",
+"Hebreos 12:28 — Así que, recibiendo un reino inconmovible, tengamos gratitud.",
+"Salmo 9:1 — Te alabaré, oh Señor, con todo mi corazón.",
+"Filipenses 4:4 — Regocíjense en el Señor siempre.",
+"Salmo 100:4 — Entren por sus puertas con acción de gracias."
+],
+
+confundido: [
+"Proverbios 3:5 — Confía en el Señor con todo tu corazón, y no te apoyes en tu propia prudencia.",
+"Juan 14:6 — Jesús le dijo: Yo soy el camino, la verdad y la vida.",
+"Salmo 32:8 — Te haré entender, y te enseñaré el camino en que debes andar.",
+"Isaías 30:21 — Entonces tus oídos oirán a tus espaldas palabra que diga: Este es el camino.",
+"Jeremías 29:11 — Porque yo sé los planes que tengo para ustedes, planes de bien y no de mal.",
+"Salmo 25:4 — Muéstrame, oh Señor, tus caminos; enséñame tus sendas.",
+"Juan 16:13 — Pero cuando venga el Espíritu de verdad, Él los guiará a toda la verdad.",
+"Romanos 12:2 — No se conformen a este mundo, sino transfórmense mediante la renovación de su mente.",
+"Salmo 119:105 — Lámpara es a mis pies tu palabra, y lumbrera a mi camino.",
+"Santiago 1:5 — Si alguno tiene falta de sabiduría, pídala a Dios."
+]
+
+};
+
+/* ORACIONES */
+const oraciones = {
+
+triste: "Señor, en medio de mi tristeza, abrázame con tu paz. Sana mi corazón y recuérdame que no estoy solo. Amén ✝️",
+
+ansioso: "Dios, hoy dejo mis preocupaciones en tus manos. Dame paz en mi mente y confianza en tu plan perfecto. Amén 🤍",
+
+agradecido: "Señor, gracias por todo lo que has hecho en mi vida. Ayúdame a valorar cada bendición y a vivir con gratitud. Amén 🙏",
+
+confundido: "Dios, en medio de mis dudas, guíame. Muéstrame el camino y dame claridad para seguir tu voluntad. Amén ✝️"
+
+};
+
+function mostrar(estado) {
+  const lista = datos[estado];
+  const random = Math.floor(Math.random() * lista.length);
+
+  document.getElementById("texto").innerText = lista[random];
+
+  /* ORACIÓN AUTOMÁTICA */
+  document.getElementById("oracion").innerText = "🙏 " + oraciones[estado];
+
+  document.getElementById("pantalla").style.display = "flex";
+}
+
+function cerrar() {
+  document.getElementById("pantalla").style.display = "none";
+}
+
+function copiar() {
+  const texto = document.getElementById("texto").innerText;
+  navigator.clipboard.writeText(texto);
+  alert("Versículo copiado 🤍");
+}
+
+</script>
+
+</body>
+</html>
